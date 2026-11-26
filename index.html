@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon-v2.png" />
+    <link rel="apple-touch-icon" href="/pwa-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#17161b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Poem to Book" />
+    <meta name="description" content="A workspace for turning poems into a finished poetry collection." />
+    <title>Poem to Book</title>
+    <script type="module" crossorigin src="/assets/index-Cs_UX-L7.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-C_l6kvlW.css">
+  <link rel="manifest" href="/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/registerSW.js"></script></head>
+  <body>
+    <div id="app">
+      <div id="auth-screen" class="auth-screen hidden">
+        <div class="auth-card">
+          <img class="brand-mark" src="/pwa-512.png" alt="Poem to Book" />
+          <h1>Poem to Book</h1>
+          <p class="auth-sub">Private to you. Sign in to sync your poems between your phone and computer.</p>
+
+          <div class="auth-field">
+            <label for="auth-email">Email</label>
+            <input type="email" id="auth-email" autocomplete="email" placeholder="you@example.com" />
+          </div>
+          <div class="auth-field">
+            <label for="auth-password">Password</label>
+            <input type="password" id="auth-password" autocomplete="current-password" placeholder="••••••••" />
+          </div>
+
+          <div class="auth-buttons">
+            <button class="btn-primary" id="auth-signin-btn">Sign In</button>
+            <button class="btn-secondary" id="auth-signup-btn">First Time Setup</button>
+          </div>
+          <div class="auth-msg" id="auth-msg"></div>
+          <p class="auth-note">Locked to one owner account. The database itself rejects any sign-up for a different email — this isn't just a hidden button.</p>
+        </div>
+      </div>
+
+      <div id="main-app" class="hidden">
+        <aside class="sidebar">
+          <div class="brand">
+            <img class="brand-mark" src="/pwa-512.png" alt="Poem to Book" />
+            <div class="brand-name">Poem to Book</div>
+          </div>
+
+          <button id="new-poem-btn" class="btn-primary new-poem-btn">+ New Poem</button>
+
+          <nav class="nav">
+            <button class="nav-item" data-view="library">Library</button>
+            <button class="nav-item" data-view="kanban">Progress Board</button>
+            <button class="nav-item" data-view="builder">Book Builder</button>
+            <button class="nav-item" data-view="export">Export Manuscript</button>
+          </nav>
+
+          <div class="sidebar-tools">
+            <button class="btn-ghost" id="import-backup-btn">⇪ Import Desktop Backup</button>
+            <button class="btn-ghost" id="sign-out-btn">Sign Out</button>
+            <input type="file" id="import-file-input" accept="application/json,.json" class="hidden" />
+          </div>
+
+          <div class="sidebar-footer">
+            <div id="save-indicator" class="save-indicator">Saved</div>
+            <div id="poem-count" class="poem-count"></div>
+            <div class="sync-indicator" id="sync-email"></div>
+          </div>
+        </aside>
+
+        <main class="content">
+          <div id="view-root" class="view-root"></div>
+        </main>
+
+        <div id="editor-overlay" class="editor-overlay hidden">
+          <div id="editor-panel" class="editor-panel"></div>
+        </div>
+
+        <div id="toast" class="toast hidden"></div>
+      </div>
+    </div>
+  </body>
+</html>
