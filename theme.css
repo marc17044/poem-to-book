@@ -496,3 +496,41 @@ body[data-view="export"]  .watermark { background-position: 100% 100%; }
   .title-search { max-width: none; margin: -12px 0 20px; }
 }
 @media (width <= 720px) { .editor-frame .corner { display: none !important; } }
+
+/* ---------- poem editor: compact header (theme.js adds .compact) ---------- */
+.editor-panel.compact { gap: 14px; padding-top: 30px; }
+.editor-panel.compact .editor-header { align-items: center; gap: 12px; }
+#app .editor-panel.compact .editor-title-input { font-size: 26px !important; line-height: 1.15; padding: 0 2px !important; }
+.editor-panel.compact #ed-close { padding: 2px 8px; font-size: 16px; }
+.editor-panel.compact .editor-row {
+  display: grid; grid-template-columns: repeat(3, minmax(110px, 1fr)) minmax(190px, 1.7fr); gap: 16px; align-items: end;
+}
+.editor-panel.compact .editor-field { min-width: 0; }
+.editor-panel.compact .editor-field label { margin-bottom: 1px; font-size: 12px; }
+#app .editor-panel.compact .editor-field select,
+#app .editor-panel.compact .editor-field input[type=date] { height: 30px; padding: 2px 2px; font-size: 15px; }
+.editor-tags-field .tag-editor { min-height: 30px; gap: 4px; border-bottom: 1px solid var(--ink); padding: 2px 0 3px; }
+.editor-tags-field .tag-chip.removable { padding: 0 2px 0 7px; font-size: 12.5px; }
+.editor-tags-field .tag-input { min-width: 70px; flex: 1; font-size: 14px !important; padding: 2px !important; }
+.editor-panel.compact .editor-section-title { margin-bottom: 6px; }
+
+/* save row under the poem text */
+.editor-save-row { display: flex; justify-content: flex-end; align-items: center; gap: 16px; margin-top: 14px; }
+.editor-save-status { font-family: var(--font-fell); font-style: italic; font-size: 14.5px; color: var(--ink-faint); transition: color .3s; }
+.editor-save-status.is-unsaved { color: var(--ink-soft); }
+.editor-save-btn { min-width: 158px; }
+.editor-save-btn .tick { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: square;
+  stroke-dasharray: 20; stroke-dashoffset: 20; animation: draw-tick .5s var(--ease-quill) .05s forwards; }
+@keyframes draw-tick { to { stroke-dashoffset: 0; } }
+.editor-save-btn.is-saving { opacity: .85; cursor: progress; }
+.editor-save-btn.is-saved { background: var(--sheet); color: var(--ink); animation: seal-press .45s var(--ease-quill); }
+.editor-save-btn.is-error { background: var(--rubric); border-color: var(--rubric); }
+@keyframes seal-press { 0% { transform: scale(.96); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
+
+@media (width <= 720px) {
+  .editor-panel.compact { padding-top: 18px; gap: 12px; }
+  .editor-panel.compact .editor-row { grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+  .editor-panel.compact .editor-tags-field { grid-column: 1 / -1; }
+  #app .editor-panel.compact .editor-title-input { font-size: 22px !important; }
+  .editor-save-row { justify-content: space-between; }
+}

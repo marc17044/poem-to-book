@@ -157,6 +157,116 @@
     if (inp && !document.getElementById("main-app").classList.contains("hidden")) { e.preventDefault(); inp.focus(); }
   });
 
+  /* ---------- 4c. poem editor: compact header + Save button with real confirmation ---------- */
+  var panel = document.getElementById("editor-panel");
+  var overlay = document.getElementById("editor-overlay");
+  var saveInd = document.getElementById("save-indicator");
+  var saveWaiting = false, sawSaving = false, saveTimeout = null, revertTimer = null;
+  var TICK = '<svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5 6.5 12.5 13.5 3.5"/></svg>';
+
+  function enhanceEditor() {
+    if (!panel || !panel.querySelector("#ed-text") || panel.querySelector(".editor-save-row")) return;
+    panel.classList.add("compact");
+
+    // Tags move up into the Status / Section / Date row (moving keeps the app's own listeners).
+    var row = panel.querySelector(".editor-row");
+    var tags = panel.querySelector("#ed-tags");
+    if (row && tags && tags.parentElement && tags.parentElement !== row) {
+      var block = tags.parentElement;
+      block.classList.add("editor-field", "editor-tags-field");
+      var heading = block.querySelector(".editor-section-title");
+      if (heading) {
+        var lab = document.createElement("label");
+        lab.textContent = heading.textContent;
+        lab.setAttribute("for", "ed-tag-input");
+        heading.replaceWith(lab);
+      }
+      row.appendChild(block);
+    }
+
+    var text = panel.querySelector("#ed-text");
+    var bar = document.createElement("div");
+    bar.className = "editor-save-row";
+    bar.innerHTML = '<span class="editor-save-status" aria-live="polite"></span>' +
+      '<button type="button" class="btn-primary editor-save-btn" title="Save now (Ctrl+S)"><span class="lbl">Save poem</span></button>';
+    text.insertAdjacentElement("afterend", bar);
+    bar.querySelector(".editor-save-btn").addEventListener("click", saveNow);
+    saveWaiting = false;
+    syncSaveStatus();
+  }
+
+  function setSaveBtn(state) {
+    var btn = panel && panel.querySelector(".editor-save-btn");
+    if (!btn) return;
+    clearTimeout(revertTimer);
+    btn.classList.remove("is-saving", "is-saved", "is-error");
+    btn.disabled = false;
+    if (state === "saving") {
+      btn.classList.add("is-saving"); btn.disabled = true;
+      btn.innerHTML = '<span class="lbl">Saving…</span>';
+    } else if (state === "saved") {
+      btn.classList.add("is-saved");
+      btn.innerHTML = TICK + '<span class="lbl">Saved</span>';
+      revertTimer = setTimeout(function () { setSaveBtn("idle"); }, 2600);
+    } else if (state === "error") {
+      btn.classList.add("is-error");
+      btn.innerHTML = '<span class="lbl">Not saved — try again</span>';
+      revertTimer = setTimeout(function () { setSaveBtn("idle"); }, 5000);
+    } else {
+      btn.innerHTML = '<span class="lbl">Save poem</span>';
+    }
+  }
+
+  function syncSaveStatus() {
+    var s = panel && panel.querySelector(".editor-save-status");
+    if (!s || !saveInd) return;
+    var t = saveInd.textContent.trim();
+    s.textContent = saveInd.classList.contains("saving") ? "Saving…" :
+      t === "Saved" ? "All changes saved" : t === "Unsaved changes" ? "Unsaved changes" : t;
+    s.classList.toggle("is-unsaved", t === "Unsaved changes");
+  }
+
+  function saveNow() {
+    if (!panel || !panel.querySelector("#ed-text")) return;
+    saveWaiting = true; sawSaving = false;
+    setSaveBtn("saving");
+    // Push the current field values into the app, then ask it to save immediately.
+    ["#ed-title", "#ed-text", "#ed-notes", "#ed-comments"].forEach(function (sel) {
+      var el = panel.querySelector(sel);
+      if (el) el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    var sec = panel.querySelector("#ed-section");
+    if (sec) sec.dispatchEvent(new Event("change", { bubbles: true }));   // the app saves section changes immediately
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(function () {
+      if (!saveWaiting) return;
+      saveWaiting = false;
+      var ok = !saveInd.classList.contains("saving") && saveInd.textContent.trim() === "Saved";
+      setSaveBtn(ok ? "saved" : "error");
+    }, 10000);
+  }
+
+  if (saveInd) new MutationObserver(function () {
+    syncSaveStatus();
+    if (!saveWaiting) return;
+    if (saveInd.classList.contains("saving")) { sawSaving = true; return; }
+    var t = saveInd.textContent.trim();
+    if (!sawSaving) return;                 // ignore the "Unsaved changes" that comes before the save starts
+    saveWaiting = false;
+    clearTimeout(saveTimeout);
+    setSaveBtn(t === "Saved" ? "saved" : "error");
+  }).observe(saveInd, { childList: true, characterData: true, subtree: true, attributes: true });
+
+  if (panel) new MutationObserver(enhanceEditor).observe(panel, { childList: true });
+
+  // Ctrl/Cmd + S saves while the editor is open
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "s" || e.key === "S") && overlay && !overlay.classList.contains("hidden")) {
+      e.preventDefault();
+      saveNow();
+    }
+  });
+
   /* ---------- 5. parallax scrolling ---------- */
   var layers = Array.prototype.slice.call(document.querySelectorAll(".px-layer"));
   var ticking = false;

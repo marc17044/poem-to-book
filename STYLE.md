@@ -98,6 +98,10 @@ The Google Fonts link is in `index.html`. Crimson Text is local so exports and o
 - Cards have an inner hairline frame 4 px inside the border that widens on hover.
 - Inputs are underlines (like writing on a ruled line). Large text areas get a full ink border.
 
+### Poem editor
+- Compact header: the title (26 px) and close button on one line, then Status, Section, Date and Tags on a single row with small-caps labels. On phones this becomes a two-column grid.
+- The poem text sits on faint ruled lines. A save row under it shows the live save status and the **Save poem** button.
+
 ### Buttons
 - **Primary**: solid ink with paper text and a plate shadow. On hover, hatching sweeps across. When pressed it sinks into its shadow.
 - **Secondary**: white sheet, ink border, plate shadow. On hover it hatches.
@@ -124,6 +128,8 @@ Motion should feel like **ink being laid down by a quill**: deliberate and elega
 | Saving | Hourglass flips repeatedly |
 | Empty states | Candle flickers |
 | Editor | Unfurls downward like a scroll opening |
+| Saving a poem | **Save poem** button under the text (or Ctrl/Cmd+S). It reads "Saving…", then a tick draws itself in and it says "Saved", but only after the database confirms. A failed save says "Not saved — try again" in rubric red |
+| Searching | Title search under the Library and Progress Board headings filters cards as you type, with an engraved lens icon and an "x of y" count |
 | Toast | Rises from the bottom with a ❧ |
 
 `prefers-reduced-motion` turns all of this off, and theme.js also skips parallax and the letter animation.
