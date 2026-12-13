@@ -2,25 +2,58 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon-v2.png" />
-    <link rel="apple-touch-icon" href="/pwa-192.png" />
+    <link rel="icon" type="image/png" href="./favicon-v2.png" />
+    <link rel="apple-touch-icon" href="./pwa-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#17161b" />
+    <meta name="theme-color" content="#fbfaf6" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Poem to Book" />
     <meta name="description" content="A workspace for turning poems into a finished poetry collection." />
     <title>Poem to Book</title>
-    <script src="/manuscript-export.js"></script>
-    <script type="module" crossorigin src="/assets/index-Cs_UX-L7.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-C_l6kvlW.css">
-  <link rel="manifest" href="/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/registerSW.js"></script></head>
+    <link rel="preload" href="./vendor/UnifrakturMaguntia-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./vendor/IMFellEnglishSC-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <script src="./manuscript-export.js"></script>
+    <script type="module" crossorigin src="./assets/index-Cs_UX-L7.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-C_l6kvlW.css" />
+    <link rel="stylesheet" href="./theme.css" />
+    <script src="./theme.js" defer></script>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script>
+  </head>
   <body>
     <div id="app">
+      <!-- Shown only while the app works out whether you're signed in -->
+      <div class="boot" aria-hidden="true">
+        <div class="boot-sigil">
+          <span class="art art-knot boot-knot"></span>
+          <span class="art art-ouroboros boot-ring"></span>
+        </div>
+        <div class="boot-text">Opening the codex…</div>
+      </div>
+
       <div id="auth-screen" class="auth-screen hidden">
+        <div class="auth-backdrop" aria-hidden="true">
+          <span class="art art-rose auth-rose"></span>
+          <span class="art art-serpent auth-wm auth-wm-left"></span>
+          <span class="art art-cockatrice auth-wm auth-wm-right"></span>
+        </div>
+
         <div class="auth-card">
-          <img class="brand-mark" src="/pwa-512.png" alt="Poem to Book" />
-          <h1>Poem to Book</h1>
+          <span class="art art-gargoyle gargoyle gargoyle-l" aria-hidden="true"></span>
+          <span class="art art-gargoyle gargoyle gargoyle-r" aria-hidden="true"></span>
+          <div class="ink-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="ink-frame inner" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <span class="art art-corner corner tl" aria-hidden="true"></span>
+          <span class="art art-corner corner tr" aria-hidden="true"></span>
+          <span class="art art-corner corner bl" aria-hidden="true"></span>
+          <span class="art art-corner corner br" aria-hidden="true"></span>
+
+          <div class="auth-hero">
+            <span class="art art-wyvern hero-beast" aria-hidden="true"></span>
+          </div>
+          <h1 class="auth-title">Poem to Book</h1>
+          <div class="rule" aria-hidden="true"><span class="art art-divider rule-art"></span></div>
           <p class="auth-sub">Private to you. Sign in to sync your poems between your phone and computer.</p>
 
           <div class="auth-field">
@@ -36,35 +69,62 @@
             <button class="btn-primary" id="auth-signin-btn">Sign In</button>
             <button class="btn-secondary" id="auth-signup-btn">First Time Setup</button>
           </div>
+          <div class="auth-busy" aria-hidden="true">
+            <span class="art art-ouroboros"></span>
+          </div>
           <div class="auth-msg" id="auth-msg"></div>
-          <p class="auth-note">Locked to one owner account. The database itself rejects any sign-up for a different email — this isn't just a hidden button.</p>
+          <p class="auth-note"><span class="art art-shield seal" aria-hidden="true"></span>Locked to one owner account. The database itself rejects any sign-up for a different email — this isn't just a hidden button.</p>
         </div>
       </div>
 
       <div id="main-app" class="hidden">
+        <!-- Parallax scenery behind the content (driven by theme.js) -->
+        <div class="parallax" aria-hidden="true">
+          <div class="px-layer px-far" data-depth="0.12">
+            <span class="art art-rose px-rose"></span>
+          </div>
+          <div class="px-layer px-mid" data-depth="0.32">
+            <span class="art watermark"></span>
+          </div>
+          <div class="px-layer px-near" data-depth="0.65">
+            <span class="art art-fleuron px-orn" style="left:8%;top:22%"></span>
+            <span class="art art-fleuron px-orn" style="left:86%;top:48%"></span>
+            <span class="art art-fleuron px-orn" style="left:18%;top:78%"></span>
+            <span class="art art-fleuron px-orn" style="left:64%;top:108%"></span>
+            <span class="art art-fleuron px-orn" style="left:38%;top:140%"></span>
+            <span class="art art-fleuron px-orn" style="left:90%;top:170%"></span>
+          </div>
+        </div>
+
         <aside class="sidebar">
+          <span class="art art-raven sidebar-raven" aria-hidden="true"></span>
           <div class="brand">
-            <img class="brand-mark" src="/pwa-512.png" alt="Poem to Book" />
+            <span class="brand-emblem">
+              <span class="art art-emblem" role="img" aria-label="Poem to Book"></span>
+            </span>
             <div class="brand-name">Poem to Book</div>
           </div>
 
-          <button id="new-poem-btn" class="btn-primary new-poem-btn">+ New Poem</button>
+          <button id="new-poem-btn" class="btn-primary new-poem-btn"><span class="art ico art-quill" aria-hidden="true"></span><span>New Poem</span></button>
 
           <nav class="nav">
-            <button class="nav-item" data-view="library">Library</button>
-            <button class="nav-item" data-view="kanban">Progress Board</button>
-            <button class="nav-item" data-view="builder">Book Builder</button>
-            <button class="nav-item" data-view="export">Export Manuscript</button>
+            <button class="nav-item" data-view="library"><span class="art ico art-book" aria-hidden="true"></span><span class="label">Library</span></button>
+            <button class="nav-item" data-view="kanban"><span class="art ico art-triptych" aria-hidden="true"></span><span class="label">Progress Board</span></button>
+            <button class="nav-item" data-view="builder"><span class="art ico art-press" aria-hidden="true"></span><span class="label">Book Builder</span></button>
+            <button class="nav-item" data-view="export"><span class="art ico art-scroll" aria-hidden="true"></span><span class="label">Export Manuscript</span></button>
           </nav>
 
           <div class="sidebar-tools">
-            <button class="btn-ghost" id="import-backup-btn">⇪ Import Desktop Backup</button>
-            <button class="btn-ghost" id="sign-out-btn">Sign Out</button>
+            <button class="btn-ghost" id="import-backup-btn"><span class="art ico art-chest" aria-hidden="true"></span><span>Import Desktop Backup</span></button>
+            <button class="btn-ghost" id="sign-out-btn"><span class="art ico art-portcullis" aria-hidden="true"></span><span>Sign Out</span></button>
             <input type="file" id="import-file-input" accept="application/json,.json" class="hidden" />
           </div>
 
           <div class="sidebar-footer">
-            <div id="save-indicator" class="save-indicator">Saved</div>
+            <div class="save-wrap">
+              <span class="art art-hourglass save-hourglass" aria-hidden="true"></span>
+              <div id="save-indicator" class="save-indicator">Saved</div>
+            </div>
             <div id="poem-count" class="poem-count"></div>
             <div class="sync-indicator" id="sync-email"></div>
           </div>
@@ -75,7 +135,13 @@
         </main>
 
         <div id="editor-overlay" class="editor-overlay hidden">
-          <div id="editor-panel" class="editor-panel"></div>
+          <div class="editor-frame">
+            <span class="art art-corner corner tl" aria-hidden="true"></span>
+            <span class="art art-corner corner tr" aria-hidden="true"></span>
+            <span class="art art-corner corner bl" aria-hidden="true"></span>
+            <span class="art art-corner corner br" aria-hidden="true"></span>
+            <div id="editor-panel" class="editor-panel"></div>
+          </div>
         </div>
 
         <div id="toast" class="toast hidden"></div>

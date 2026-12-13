@@ -3,12 +3,12 @@
  *
  * The app's Export screen calls window.exportManuscript(format, state) and
  * expects { ok, fileName } | { ok: false, error } | { canceled: true }.
- * Libraries and fonts load lazily from /vendor/ the first time you export.
+ * Libraries and fonts load lazily from ./vendor/ the first time you export.
  */
 (function () {
   "use strict";
 
-  var VENDOR = "/vendor/";
+  var VENDOR = "./vendor/";
   var UNCATEGORIZED = "Uncategorized";
 
   // ---------- shared helpers ----------

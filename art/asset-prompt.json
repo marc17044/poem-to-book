@@ -1,0 +1,67 @@
+{
+  "task": "Create ONE square image: a sprite sheet of 25 separate black-ink illustrations arranged in a strict 5 x 5 grid. Each cell holds exactly one illustration, listed below in reading order (left to right, top to bottom).",
+
+  "canvas": {
+    "aspect_ratio": "1:1 (square)",
+    "size": "2500 x 2500 px (or the largest square size available)",
+    "grid": "5 columns x 5 rows of identical square cells (500 x 500 px each at 2500 px). Cells sit edge to edge: no gutters, no outer margin, the grid fills the whole canvas.",
+    "background": "Pure flat white #FFFFFF across the entire canvas, including between and around every drawing.",
+    "cell_rules": [
+      "One subject per cell, centred in its cell.",
+      "Each drawing fills about 80% of its cell, leaving at least 10% clean white padding on every side (cells 16 and 17 have their own placement rules, given below).",
+      "Nothing may cross into a neighbouring cell.",
+      "Do NOT draw grid lines, cell borders, boxes, frames around cells, labels, numbers, captions, letters, signatures, or watermarks."
+    ]
+  },
+
+  "style": {
+    "summary": "A fusion of medieval engraving and gothic blackwork: intricate black ink illustrations on a clean white background.",
+    "medium": "Antique medieval woodcut and copperplate engraving combined with the dramatic intricacy of gothic tattoo blackwork. Each drawing should feel like a plate from an illuminated medieval manuscript or an antique gothic encyclopedia.",
+    "linework": "Highly detailed, fine, precise outlines with sharp ornamental contours. Elaborate crosshatching, fine etching, stippling, and engraved line patterns.",
+    "shading": "Dramatic shadows built ONLY from engraved line patterns (hatching and crosshatching). No grey tones, washes, or soft shading.",
+    "texture": "Dense detail, textured scales on creatures, carved stone texture on architecture, flowing organic shapes, symmetrical ornamentation where noted.",
+    "palette": "Exclusively solid black ink (#000000) and white negative space. No colour, no grey, no gradients, no sepia, no paper texture, no parchment tone.",
+    "lighting": "Consistent light from the upper left in every cell.",
+    "mood": "Dark, ancient, mysterious, majestic, sophisticated.",
+    "consistency": "All 25 drawings must look like they come from the same book by the same engraver: same line weight, same hatching density, same level of detail."
+  },
+
+  "cells": [
+    { "cell": 1,  "row": 1, "col": 1, "id": "emblem",    "subject": "Heraldic emblem: a small dragon coiled around an upright quill pen and a closed, clasped book. Compact, roughly circular composition that stays readable at small sizes (app logo)." },
+    { "cell": 2,  "row": 1, "col": 2, "id": "wyvern",    "subject": "Majestic rampant wyvern, full figure, facing left. Wings spread wide, heavily scaled body, long curling tail. Heraldic pose (hero image)." },
+    { "cell": 3,  "row": 1, "col": 3, "id": "rose",      "subject": "Gothic cathedral rose window seen straight on. Perfectly radially symmetrical stone tracery with 12 petals, fills a circle (background element that slowly rotates)." },
+    { "cell": 4,  "row": 1, "col": 4, "id": "ouroboros", "subject": "Ouroboros: a scaled serpent biting its own tail to form a perfect circular ring of even thickness. Empty white centre. Must still look right while spinning (loading spinner)." },
+    { "cell": 5,  "row": 1, "col": 5, "id": "gargoyle",  "subject": "Gargoyle crouching on a short stone ledge, three-quarter view facing RIGHT, wings folded, claws gripping the ledge. The bottom of the ledge is flat and horizontal." },
+
+    { "cell": 6,  "row": 2, "col": 1, "id": "book",      "subject": "Open antique book seen slightly from above, pages fanned, ornate clasps. Clear icon-like silhouette (icon: Library)." },
+    { "cell": 7,  "row": 2, "col": 2, "id": "triptych",  "subject": "Three tall gothic lancet arches side by side like a triptych, carved stone tracery. Clear icon-like silhouette (icon: Progress Board)." },
+    { "cell": 8,  "row": 2, "col": 3, "id": "press",     "subject": "Antique bookbinder's screw press with a book clamped in it. Clear icon-like silhouette (icon: Book Builder)." },
+    { "cell": 9,  "row": 2, "col": 4, "id": "scroll",    "subject": "Rolled parchment scroll lying diagonally, tied with a ribbon and closed with an ornate wax seal (drawn in black ink only). Clear icon-like silhouette (icon: Export)." },
+    { "cell": 10, "row": 2, "col": 5, "id": "quill",     "subject": "Feather quill dipped in an ornate gothic inkwell, quill leaning to the right. Clear icon-like silhouette (icon: New Poem)." },
+
+    { "cell": 11, "row": 3, "col": 1, "id": "key",       "subject": "Ornate iron skeleton key lying horizontally, gothic tracery in the bow, bit pointing right (icon: Sign In)." },
+    { "cell": 12, "row": 3, "col": 2, "id": "portcullis","subject": "Castle gateway with a pointed stone arch and the iron portcullis lowered (icon: Sign Out)." },
+    { "cell": 13, "row": 3, "col": 3, "id": "chest",     "subject": "Iron-banded wooden chest, lid closed, studded straps and a lock plate, front three-quarter view (icon: Import Backup)." },
+    { "cell": 14, "row": 3, "col": 4, "id": "hourglass", "subject": "Gothic hourglass with an ornate turned frame, sand half run through. Perfectly upright and vertically symmetrical (icon: Saving; it gets flipped)." },
+    { "cell": 15, "row": 3, "col": 5, "id": "candle",    "subject": "A single lit candle in an ornate candlestick, wax dripping down. The flame is drawn with engraved lines, not filled solid (empty-state illustration)." },
+
+    { "cell": 16, "row": 4, "col": 1, "id": "corner",    "subject": "Ornamental page-corner flourish for the TOP-LEFT corner ONLY: filigree scrollwork with a tiny serpent woven in. Two arms run along the top edge and the left edge and meet in the top-left of the cell (about 6% from the edges). The rest of the cell stays empty white. It will be mirrored for the other corners." },
+    { "cell": 17, "row": 4, "col": 2, "id": "divider",   "subject": "Horizontal ornamental divider rule: symmetrical scrollwork with a central fleuron and a small dragon head at each end, facing outward. It spans almost the full cell width (4% side padding), is vertically centred, and is only about 15% of the cell height tall. Everything above and below it is empty white." },
+    { "cell": 18, "row": 4, "col": 3, "id": "shield",    "subject": "Heraldic heater shield with an engraved border and a small ornate padlock in the centre (privacy seal)." },
+    { "cell": 19, "row": 4, "col": 4, "id": "griffin",   "subject": "Griffin passant walking left: eagle head, lion body, wings raised (large faint watermark)." },
+    { "cell": 20, "row": 4, "col": 5, "id": "fleuron",   "subject": "A single compact printer's fleuron (hedera / aldine leaf ornament), mostly solid black. It must read clearly at 16 px (bullet ornament)." },
+
+    { "cell": 21, "row": 5, "col": 1, "id": "cockatrice","subject": "Cockatrice: rooster-headed beast with bat wings and a coiling serpent tail, facing right (large faint watermark)." },
+    { "cell": 22, "row": 5, "col": 2, "id": "raven",     "subject": "Raven perched on a gnarled branch, facing left. The branch runs horizontally across the bottom of the drawing." },
+    { "cell": 23, "row": 5, "col": 3, "id": "serpent",   "subject": "Sea serpent rising in great coils from stylised engraved waves, facing left (large faint watermark)." },
+    { "cell": 24, "row": 5, "col": 4, "id": "knot",      "subject": "Circular interlace knotwork medallion (gothic / celtic roundel). Perfectly symmetrical, with an empty white ring around its outer edge (loading-screen centrepiece)." },
+    { "cell": 25, "row": 5, "col": 5, "id": "phoenix",   "subject": "Phoenix rising with wings spread upward out of engraved flames. Symmetrical, front view (large faint watermark)." }
+  ],
+
+  "negative_prompt": [
+    "colour", "grey wash", "gradient", "soft shading", "airbrush", "sepia", "parchment texture", "paper texture", "beige background",
+    "grid lines", "cell borders", "frames around cells", "labels", "numbers", "text", "letters", "captions", "signature", "watermark",
+    "3D render", "photorealism", "vector flat icon style", "cartoon", "anime", "modern graphic design", "glow", "drop shadow",
+    "subjects overlapping cells", "cropped subjects", "blurry lines"
+  ]
+}
