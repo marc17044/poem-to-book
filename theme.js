@@ -33,6 +33,7 @@
   function onRender() {
     var v = activeView();
     document.body.setAttribute("data-view", v);
+    ensureSearch();
     if (v === lastView) return;          // ordinary re-render (e.g. after a save): don't replay
     lastView = v;
     if (content) content.scrollTop = 0;
@@ -57,6 +58,103 @@
   if (root) new MutationObserver(onRender).observe(root, { childList: true });
   document.querySelectorAll(".nav-item").forEach(function (b) {
     new MutationObserver(onRender).observe(b, { attributes: true, attributeFilter: ["class"] });
+  });
+
+  /* ---------- 4b. search poems by title (Library + Progress Board) ---------- */
+  var query = "";
+  var SEARCH_VIEWS = { library: ".poem-card-title", kanban: ".kanban-card-title" };
+  var CARD = { library: ".poem-card", kanban: ".kanban-card" };
+
+  function norm(s) {
+    s = String(s || "").toLowerCase();
+    if (s.normalize) s = s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+    return s.replace(/\s+/g, " ").trim();
+  }
+
+  function ensureSearch() {
+    var v = activeView();
+    if (!root || !SEARCH_VIEWS[v]) return;
+    var bar = root.querySelector(".title-search");
+    if (!bar) {
+      var hdr = root.querySelector(".view-header");
+      if (!hdr) return;
+      bar = document.createElement("div");
+      bar.className = "title-search";
+      bar.setAttribute("role", "search");
+      bar.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="4.3" stroke-width=".6"/>' +
+        '<path d="M14.9 14.9 21 21" stroke-width="2.4" stroke-linecap="square"/></svg>' +
+        '<span class="search-field"><input type="search" placeholder="Search poems by title…" aria-label="Search poems by title" autocomplete="off" spellcheck="false" />' +
+        '<button class="clear-search" type="button" aria-label="Clear search">×</button></span>' +
+        '<span class="search-count" aria-live="polite"></span>';
+      hdr.insertAdjacentElement("afterend", bar);
+      var inp = bar.querySelector("input");
+      inp.value = query;
+      inp.addEventListener("input", function () { query = inp.value; applySearch(); });
+      inp.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && inp.value) { e.stopPropagation(); inp.value = ""; query = ""; applySearch(); }
+      });
+      bar.querySelector(".clear-search").addEventListener("click", function () {
+        inp.value = ""; query = ""; applySearch(); inp.focus();
+      });
+    }
+    applySearch();
+  }
+
+  function applySearch() {
+    var v = activeView();
+    var bar = root && root.querySelector(".title-search");
+    if (!bar || !SEARCH_VIEWS[v]) return;
+    var q = norm(query), shown = 0, total = 0;
+    bar.classList.toggle("has-query", !!q);
+    root.classList.toggle("is-searching", !!q);
+
+    root.querySelectorAll(CARD[v]).forEach(function (card) {
+      var t = card.querySelector(SEARCH_VIEWS[v]);
+      var hit = !q || norm(t ? t.textContent : "").indexOf(q) !== -1;
+      card.classList.toggle("search-hidden", !hit);
+      total++;
+      if (hit) shown++;
+    });
+
+    if (v === "library") {
+      // while searching, hide whole sections that have no matching poem
+      root.querySelectorAll(".section-block").forEach(function (sec) {
+        var anyVisible = sec.querySelector(".poem-card:not(.search-hidden)");
+        sec.classList.toggle("search-hidden", !!q && !anyVisible);
+      });
+    }
+
+    bar.querySelector(".search-count").textContent = q ? shown + " of " + total : "";
+
+    var empty = root.querySelector(".search-empty");
+    if (q && shown === 0) {
+      if (!empty) {
+        empty = document.createElement("div");
+        empty.className = "empty-state search-empty";
+        bar.insertAdjacentElement("afterend", empty);
+      }
+      empty.textContent = "No poem titles match “" + query.trim() + "”.";
+    } else if (empty) {
+      empty.remove();
+    }
+  }
+
+  // Pause drag-to-reorder while a search is active (a filtered list must not be re-ordered).
+  ["pointerdown", "mousedown", "touchstart"].forEach(function (type) {
+    if (root) root.addEventListener(type, function (e) {
+      if (!root.classList.contains("is-searching")) return;
+      if (e.target.closest && e.target.closest(".poem-card, .kanban-card")) e.stopPropagation();
+    }, { capture: true, passive: true });
+  });
+
+  // "/" jumps to the search box
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    var tag = (document.activeElement && document.activeElement.tagName) || "";
+    if (/INPUT|TEXTAREA|SELECT/.test(tag) || (document.activeElement && document.activeElement.isContentEditable)) return;
+    var inp = root && root.querySelector(".title-search input");
+    if (inp && !document.getElementById("main-app").classList.contains("hidden")) { e.preventDefault(); inp.focus(); }
   });
 
   /* ---------- 5. parallax scrolling ---------- */
