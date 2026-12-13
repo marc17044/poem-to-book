@@ -136,6 +136,31 @@ Motion should feel like **ink being laid down by a quill**: deliberate and elega
 
 ---
 
+---
+
+## 5b. The exported book (PDF)
+
+The PDF is the same codex in print. `manuscript-export.js` builds it with jsPDF using the app's fonts (TTF copies in `vendor/`) and engraved cells from `art/grid.webp`.
+
+| Page | Design |
+|---|---|
+| Title page | Double-ruled frame with mirrored filigree corners, the wyvern above, title in **UnifrakturMaguntia** 40 pt, dragon divider, subtitle in IM Fell italic, author in IM Fell SC near the foot over a small fleuron rule |
+| Dedication | Double frame, fleuron above, centred IM Fell italic, small fleuron rule below |
+| Contents | Double frame, "Contents" in blackletter over the dragon divider. Sections in IM Fell SC with a fleuron bullet, poems in IM Fell, fine dotted leaders, page numbers right-aligned |
+| Section pages | Framed with corners, one engraved beast per section (griffin, sea serpent, cockatrice, phoenix, raven, gargoyle, wyvern in turn), section name in blackletter, dragon divider |
+| Poem pages | Optional **illustration plate** at the top, set in a double hairline frame (max 290 pt tall). Title in IM Fell 22 pt, centred over a "rule ❦ rule" ornament. Poem in Crimson Text 12.5 pt with 17.5 pt leading, lines left-aligned but the block **centred** on the page. A fleuron tailpiece ends each poem |
+| Page numbers | IM Fell SC, flanked by two tiny fleurons; omitted on section pages |
+
+Everything is black ink on white except the poem illustrations, which print as uploaded.
+
+## 5c. Poem illustrations
+
+- One image per poem, added in the editor's **Illustration** box (click, drag and drop, or paste) and shown as a framed plate.
+- Images are shrunk to at most 2000 px on the longest side, flattened onto white and saved as JPEG. They live in the private Supabase Storage bucket `poem-images` at `<user id>/<poem id>.jpg`, readable and writable only by the owner.
+- They print at the top of the poem's page in the PDF and above the title in the Word export.
+
+---
+
 ## 5. Do and don't
 
 **Do**

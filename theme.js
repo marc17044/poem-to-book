@@ -188,11 +188,58 @@
     var bar = document.createElement("div");
     bar.className = "editor-save-row";
     bar.innerHTML = '<span class="editor-save-status" aria-live="polite"></span>' +
+      '<button type="button" class="btn-secondary editor-copy-btn" title="Copy the title and poem to the clipboard">' + CLIP + '<span class="lbl">Copy</span></button>' +
       '<button type="button" class="btn-primary editor-save-btn" title="Save now (Ctrl+S)"><span class="lbl">Save poem</span></button>';
     text.insertAdjacentElement("afterend", bar);
     bar.querySelector(".editor-save-btn").addEventListener("click", saveNow);
+    bar.querySelector(".editor-copy-btn").addEventListener("click", copyPoem);
     saveWaiting = false;
     syncSaveStatus();
+    addIllustrationUI();
+  }
+
+  var CLIP = '<svg class="clip" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3.5" width="12" height="14.5"/>' +
+    '<path d="M7.5 3.5V2h5v1.5"/><rect x="7" y="1.5" width="6" height="3" fill="currentColor" stroke="none"/>' +
+    '<path d="M7 8.5h6M7 11h6M7 13.5h4" stroke-width="1"/></svg>';
+  var copyTimer = null;
+
+  function poemAsText() {
+    var t = (panel.querySelector("#ed-title") || {}).value || "";
+    var body = (panel.querySelector("#ed-text") || {}).value || "";
+    t = t.trim(); body = body.replace(/\s+$/, "");
+    return t ? (body ? t + "\n\n" + body : t) : body;
+  }
+
+  function copyFallback(str) {
+    var ta = document.createElement("textarea");
+    ta.value = str; ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+
+  function copyPoem() {
+    var btn = panel.querySelector(".editor-copy-btn");
+    var str = poemAsText();
+    function done(ok) {
+      clearTimeout(copyTimer);
+      btn.classList.remove("is-copied", "is-error");
+      btn.classList.add(ok ? "is-copied" : "is-error");
+      btn.innerHTML = ok ? TICK + '<span class="lbl">Copied</span>' : '<span class="lbl">Couldn’t copy</span>';
+      copyTimer = setTimeout(function () {
+        btn.classList.remove("is-copied", "is-error");
+        btn.innerHTML = CLIP + '<span class="lbl">Copy</span>';
+      }, 2200);
+    }
+    if (!str) { done(false); return; }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(str).then(function () { done(true); }, function () { done(copyFallback(str)); });
+    } else {
+      done(copyFallback(str));
+    }
   }
 
   function setSaveBtn(state) {
@@ -264,6 +311,258 @@
     if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "s" || e.key === "S") && overlay && !overlay.classList.contains("hidden")) {
       e.preventDefault();
       saveNow();
+    }
+  });
+
+  /* ---------- 4d. poem illustrations (private Supabase Storage bucket) ---------- */
+  var SB_URL = "https://qevfidmwkztxeowgipfr.supabase.co";
+  var SB_KEY = "sb_publishable_8zXfrHFSjC4cw_xUeDizWQ_M-PhJHCb";       // public by design; access is owner-only via storage policies
+  var SB_TOKEN_KEY = "sb-qevfidmwkztxeowgipfr-auth-token";
+  var BUCKET = "poem-images";
+  var MAX_SIDE = 2000;                                                 // longest side after compression
+  var imgIndex = null;                                                 // { poemId: updated_at }
+  var imgIndexPromise = null;
+  var imgCache = {};                                                   // poemId -> { stamp, blob, url, w, h }
+
+  function session() {
+    try {
+      var s = JSON.parse(localStorage.getItem(SB_TOKEN_KEY) || "null");
+      if (s && s.currentSession) s = s.currentSession;
+      return s && s.access_token && s.user ? s : null;
+    } catch (e) { return null; }
+  }
+  function sbFetch(path, opts) {
+    opts = opts || {};
+    function go() {
+      var s = session();
+      if (!s) return Promise.reject(new Error("Not signed in"));
+      var headers = Object.assign({ apikey: SB_KEY, Authorization: "Bearer " + s.access_token }, opts.headers || {});
+      return fetch(SB_URL + path, Object.assign({}, opts, { headers: headers }));
+    }
+    return go().then(function (r) {
+      if (r.status !== 401) return r;
+      // the app refreshes its session token in the background: wait a moment and retry once
+      return new Promise(function (res) { setTimeout(res, 1200); }).then(go);
+    });
+  }
+  function objPath(poemId) { var s = session(); return s.user.id + "/" + poemId + ".jpg"; }
+
+  function loadImageIndex(force) {
+    if (imgIndexPromise && !force) return imgIndexPromise;
+    var s = session();
+    if (!s) return Promise.resolve({});
+    imgIndexPromise = sbFetch("/storage/v1/object/list/" + BUCKET, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prefix: s.user.id + "/", limit: 1000, offset: 0, sortBy: { column: "name", order: "asc" } })
+    }).then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
+      imgIndex = {};
+      (list || []).forEach(function (o) {
+        if (o && o.name && /\.jpg$/.test(o.name)) imgIndex[o.name.replace(/\.jpg$/, "")] = o.updated_at || o.created_at || "1";
+      });
+      return imgIndex;
+    }).catch(function () { imgIndex = imgIndex || {}; return imgIndex; });
+    return imgIndexPromise;
+  }
+
+  function measure(blob) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(blob), im = new Image();
+      im.onload = function () { res({ url: url, w: im.naturalWidth, h: im.naturalHeight, img: im }); };
+      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error("That file isn't an image this browser can read.")); };
+      im.src = url;
+    });
+  }
+
+  /** Fetch a poem's illustration. Resolves { url, blob, w, h } or null. */
+  function getPoemImage(poemId) {
+    return loadImageIndex().then(function (idx) {
+      var stamp = idx[poemId];
+      if (!stamp) return null;
+      var c = imgCache[poemId];
+      if (c && c.stamp === stamp) return c;
+      return sbFetch("/storage/v1/object/authenticated/" + BUCKET + "/" + objPath(poemId) + "?v=" + encodeURIComponent(stamp))
+        .then(function (r) { if (!r.ok) throw new Error("download " + r.status); return r.blob(); })
+        .then(function (blob) {
+          return measure(blob).then(function (m) {
+            if (c && c.url) URL.revokeObjectURL(c.url);
+            imgCache[poemId] = { stamp: stamp, blob: blob, url: m.url, w: m.w, h: m.h };
+            return imgCache[poemId];
+          });
+        }).catch(function () { return null; });
+    });
+  }
+
+  /** Shrink to MAX_SIDE, flatten onto white, encode JPEG. */
+  function compress(file) {
+    return measure(file).then(function (m) {
+      var k = Math.min(1, MAX_SIDE / Math.max(m.w, m.h));
+      var w = Math.max(1, Math.round(m.w * k)), h = Math.max(1, Math.round(m.h * k));
+      var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+      var g = cv.getContext("2d");
+      g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h);
+      g.imageSmoothingQuality = "high";
+      g.drawImage(m.img, 0, 0, w, h);
+      URL.revokeObjectURL(m.url);
+      return new Promise(function (res, rej) {
+        cv.toBlob(function (b) { b ? res(b) : rej(new Error("Could not process that image.")); }, "image/jpeg", 0.88);
+      });
+    });
+  }
+
+  function uploadPoemImage(poemId, file) {
+    return compress(file).then(function (blob) {
+      return sbFetch("/storage/v1/object/" + BUCKET + "/" + objPath(poemId), {
+        method: "POST", headers: { "Content-Type": "image/jpeg", "x-upsert": "true", "cache-control": "3600" }, body: blob
+      }).then(function (r) {
+        if (!r.ok) return r.text().then(function (t) { throw new Error("Upload failed (" + r.status + "). " + (t || "")); });
+        return loadImageIndex(true);
+      }).then(function () { return getPoemImage(poemId); });
+    });
+  }
+
+  function removePoemImage(poemId) {
+    return sbFetch("/storage/v1/object/" + BUCKET + "/" + objPath(poemId), { method: "DELETE" }).then(function (r) {
+      if (!r.ok && r.status !== 404) throw new Error("Remove failed (" + r.status + ")");
+      var c = imgCache[poemId];
+      if (c && c.url) URL.revokeObjectURL(c.url);
+      delete imgCache[poemId];
+      if (imgIndex) delete imgIndex[poemId];
+    });
+  }
+
+  /** For the PDF/DOCX export: { dataUrl, bytes, w, h } or null. */
+  function getPoemImageForExport(poemId) {
+    return getPoemImage(poemId).then(function (c) {
+      if (!c) return null;
+      return c.blob.arrayBuffer().then(function (buf) {
+        return new Promise(function (res) {
+          var fr = new FileReader();
+          fr.onload = function () { res({ dataUrl: fr.result, bytes: new Uint8Array(buf), w: c.w, h: c.h }); };
+          fr.onerror = function () { res(null); };
+          fr.readAsDataURL(c.blob);
+        });
+      });
+    }).catch(function () { return null; });
+  }
+
+  window.PoemImages = {
+    get: getPoemImage, upload: uploadPoemImage, remove: removePoemImage,
+    forExport: getPoemImageForExport, refresh: function () { return loadImageIndex(true); }
+  };
+
+  // Tidy-up: once per visit, delete illustrations whose poem no longer exists (older than a day, to be safe).
+  var swept = false;
+  function sweepOrphans() {
+    if (swept || !session()) return;
+    swept = true;
+    Promise.all([
+      loadImageIndex(true),
+      sbFetch("/rest/v1/poems?select=id").then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    ]).then(function (res) {
+      var idx = res[0], ids = {};
+      if (!Array.isArray(res[1]) || !res[1].length) return;
+      res[1].forEach(function (p) { ids[p.id] = 1; });
+      Object.keys(idx).forEach(function (pid) {
+        var age = Date.now() - new Date(idx[pid]).getTime();
+        if (!ids[pid] && age > 86400000) removePoemImage(pid).catch(function () {});
+      });
+    }).catch(function () {});
+  }
+  var mainApp = document.getElementById("main-app");
+  if (mainApp) new MutationObserver(function () {
+    if (!mainApp.classList.contains("hidden")) { loadImageIndex(true); setTimeout(sweepOrphans, 4000); }
+  }).observe(mainApp, { attributes: true, attributeFilter: ["class"] });
+
+  /* --- editor UI --- */
+  var ILLO_ICON = '<svg viewBox="0 0 40 32" aria-hidden="true"><rect x="1.5" y="1.5" width="37" height="29"/><rect x="5" y="5" width="30" height="22" stroke-width=".7"/>' +
+    '<path d="M7 25 15 14l5 6 4-4 9 9"/><circle cx="27.5" cy="10.5" r="2.6"/></svg>';
+
+  function currentPoemId() {
+    var h = panel && panel.querySelector(".editor-header[data-poem-id]");
+    return h ? h.getAttribute("data-poem-id") : null;
+  }
+
+  function addIllustrationUI() {
+    var poemId = currentPoemId();
+    var anchor = panel.querySelector(".editor-save-row");
+    if (!poemId || !anchor || panel.querySelector(".editor-illustration")) return;
+    var box = document.createElement("div");
+    box.className = "editor-illustration";
+    box.innerHTML =
+      '<div class="editor-section-title">Illustration <span class="illo-note">— printed with this poem in the PDF</span></div>' +
+      '<div class="illo-body"></div>' +
+      '<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden illo-file" />';
+    anchor.parentElement.insertAdjacentElement("afterend", box);
+    var body = box.querySelector(".illo-body"), input = box.querySelector(".illo-file");
+
+    function renderEmpty(msg, isErr) {
+      body.innerHTML = '<button type="button" class="illo-drop">' + ILLO_ICON +
+        '<span class="illo-drop-main">Add an illustration</span>' +
+        '<span class="illo-drop-sub">Click to choose, drop an image here, or paste one</span></button>' +
+        (msg ? '<div class="illo-status' + (isErr ? ' is-error' : '') + '">' + msg + '</div>' : "");
+      body.querySelector(".illo-drop").addEventListener("click", function () { input.click(); });
+    }
+    function renderImage(c, msg) {
+      body.innerHTML = '<figure class="illo-plate"><img alt="Illustration for this poem" /></figure>' +
+        '<div class="illo-actions"><button type="button" class="btn-secondary illo-replace">Replace</button>' +
+        '<button type="button" class="btn-danger illo-remove">Remove</button>' +
+        '<span class="illo-status">' + (msg || "") + '</span></div>';
+      body.querySelector("img").src = c.url;
+      body.querySelector(".illo-replace").addEventListener("click", function () { input.click(); });
+      body.querySelector(".illo-remove").addEventListener("click", function () {
+        if (!window.confirm("Remove this poem's illustration?")) return;
+        setBusy("Removing…");
+        removePoemImage(poemId).then(function () { if (alive()) renderEmpty("Illustration removed."); })
+          .catch(function (e) { if (alive()) renderImage(c, '<span class="is-error">' + e.message + "</span>"); });
+      });
+    }
+    function setBusy(text) {
+      box.classList.add("is-busy");
+      var st = body.querySelector(".illo-status");
+      if (!st) { st = document.createElement("div"); st.className = "illo-status"; body.appendChild(st); }
+      st.innerHTML = '<span class="illo-spin"></span>' + text;
+    }
+    function alive() { return box.isConnected && currentPoemId() === poemId; }
+
+    function handleFile(file) {
+      if (!file) return;
+      if (!/^image\//.test(file.type)) { renderEmpty("That file isn't an image.", true); return; }
+      if (file.size > 25 * 1024 * 1024) { renderEmpty("That image is over 25 MB. Please choose a smaller one.", true); return; }
+      setBusy("Uploading…");
+      uploadPoemImage(poemId, file).then(function (c) {
+        box.classList.remove("is-busy");
+        if (!alive()) return;
+        if (c) renderImage(c, "Saved to the codex"); else renderEmpty("Upload finished but the image couldn't be read back.", true);
+      }).catch(function (e) {
+        box.classList.remove("is-busy");
+        if (alive()) renderEmpty(e.message || "Upload failed.", true);
+      });
+    }
+    input.addEventListener("change", function () { handleFile(input.files[0]); input.value = ""; });
+
+    box.addEventListener("dragover", function (e) { e.preventDefault(); box.classList.add("is-drag"); });
+    box.addEventListener("dragleave", function (e) { if (!box.contains(e.relatedTarget)) box.classList.remove("is-drag"); });
+    box.addEventListener("drop", function (e) {
+      e.preventDefault(); box.classList.remove("is-drag");
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      handleFile(f);
+    });
+    box._handleFile = handleFile;
+
+    body.innerHTML = '<div class="illo-status"><span class="illo-spin"></span>Looking for an illustration…</div>';
+    getPoemImage(poemId).then(function (c) { if (!alive()) return; c ? renderImage(c) : renderEmpty(); });
+  }
+
+  // Paste an image anywhere in the open editor (text pastes are left alone).
+  document.addEventListener("paste", function (e) {
+    if (!overlay || overlay.classList.contains("hidden")) return;
+    var items = (e.clipboardData && e.clipboardData.items) || [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].kind === "file" && /^image\//.test(items[i].type)) {
+        var box = panel.querySelector(".editor-illustration");
+        if (box && box._handleFile) { e.preventDefault(); box._handleFile(items[i].getAsFile()); }
+        return;
+      }
     }
   });
 
